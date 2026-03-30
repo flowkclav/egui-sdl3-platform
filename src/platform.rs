@@ -84,7 +84,7 @@ impl Platform {
                         modifiers: self.modifiers,
                     });
                 }
-                self.egui_ctx.wants_pointer_input();
+                self.egui_ctx.egui_wants_pointer_input();
             }
             // Handle the mouse button being released
             Event::MouseButtonUp { mouse_btn, .. } => {
@@ -102,7 +102,7 @@ impl Platform {
                         modifiers: self.modifiers,
                     });
                 }
-                self.egui_ctx.wants_pointer_input();
+                self.egui_ctx.egui_wants_pointer_input();
             }
             // Handle mouse motion
             Event::MouseMotion { x, y, .. } => {
@@ -111,7 +111,7 @@ impl Platform {
                 self.raw_input
                     .events
                     .push(egui::Event::PointerMoved(self.pointer_pos));
-                self.egui_ctx.wants_pointer_input();
+                self.egui_ctx.egui_wants_pointer_input();
             }
             // Handle the mouse scrolling
             Event::MouseWheel { x, y, .. } => {
@@ -121,9 +121,10 @@ impl Platform {
                 self.raw_input.events.push(egui::Event::MouseWheel {
                     unit: egui::MouseWheelUnit::Point,
                     delta,
+                    phase: egui::TouchPhase::Move, //"Move" when unknown
                     modifiers: egui::Modifiers::NONE,
                 });
-                self.egui_ctx.wants_pointer_input();
+                self.egui_ctx.egui_wants_pointer_input();
             }
 
             // Handle a key being pressed
@@ -177,7 +178,7 @@ impl Platform {
                         });
                     }
                 }
-                self.egui_ctx.wants_keyboard_input();
+                self.egui_ctx.egui_wants_keyboard_input();
             }
             // Handle a key being released
             Event::KeyUp {
@@ -214,12 +215,12 @@ impl Platform {
                         });
                     }
                 }
-                self.egui_ctx.wants_keyboard_input();
+                self.egui_ctx.egui_wants_keyboard_input();
             }
             // Handle text input
             Event::TextInput { text, .. } => {
                 self.raw_input.events.push(egui::Event::Text(text.clone()));
-                self.egui_ctx.wants_keyboard_input();
+                self.egui_ctx.egui_wants_keyboard_input();
             }
 
             _ => {}
