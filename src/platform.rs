@@ -24,7 +24,7 @@ pub struct Platform {
 
 impl Platform {
     /// Construct a new [`Platform`]
-    pub fn new(sdl: &sdl3::Sdl, window: &sdl3::video::Window) -> crate::Result<Self> {
+    pub fn new(sdl: &sdl3::Sdl, window: &sdl3::video::Window, scale: Option<f32>) -> crate::Result<Self> {
         sdl.video()?.text_input().start(window);
         Ok(Self {
             cursor: Cursor::from_system(SystemCursor::Arrow)
@@ -42,7 +42,7 @@ impl Platform {
                 )),
                 ..Default::default()
             },
-            pixels_per_point: 1.0,
+            pixels_per_point: scale.unwrap_or_else(|| window.display_scale()), //1.0,
             modifiers: Modifiers::default(),
             start_time: std::time::Instant::now(),
         })
@@ -226,7 +226,7 @@ impl Platform {
 
     pub fn begin_frame(&mut self, egui_ctx: &egui::Context, window: &sdl3::video::Window) {
         let screen_size = window.size();
-        self.pixels_per_point = window.display_scale();
+        //NOTE: We now rely on value set in constructor, we used to do this: `self.pixels_per_point = window.display_scale();`
         // Set the pixels per point
         egui_ctx.set_pixels_per_point(self.pixels_per_point);
         self.raw_input.screen_rect = Some(egui::Rect::from_min_size(
